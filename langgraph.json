@@ -1,0 +1,6 @@
+{
+    "dependencies":[""],
+    "graphs":{
+        "create_analysts":"./src/analyst_agent.py:graph"
+    }
+}
