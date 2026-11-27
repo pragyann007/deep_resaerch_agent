@@ -10,4 +10,6 @@ class Analayst(BaseModel):
     @property
     def persona(self):
         return f"Name: {self.name} \n Role:{self.role} \n Affiliations: {self.affiliations}"
-        
+
+class Perspective(BaseModel):
+    analysts : List[Analayst] = Field(description="List of analysts")
