@@ -5,6 +5,7 @@ from src.utils.objects import Analayst,Perspective
 from src.utils.prompts import analyst_instructions
 from src.utils.states import GenerateAnalysisState
 from langchain.messages import SystemMessage,HumanMessage
+from langgraph.types import interrupt
 def create_analysts(state:GenerateAnalysisState):
 
     topic = state["topic"]    
@@ -18,3 +19,30 @@ def create_analysts(state:GenerateAnalysisState):
     analysts = structured_llm.invoke([SystemMessage(content=system_message),HumanMessage(content="Please do as saying generate the responses ")])
 
     return {"analysts":analysts.analysts}
+
+# HITL
+def human_feedback(state:GenerateAnalysisState):
+
+    feedback = interrupt({
+        "question":"Are these analysis okay to you ?",
+        "analysts":[
+           analyst.model_dump() if hasattr(analyst,"model_dump") else analyst for analyst in state.get("analysts",[])
+        ],
+        "instructions":"Give feedback if you wnat to give certain specific instructios and if you are okay with these things then simply enter continue/ok/go/resume"
+    })
+
+    if feedback is None :
+        return {"human_analyst_feedback":None}
+    if isinstance(feedback,str):
+        feedback = feedback.strip()
+
+        if feedback == "":
+             return {"human_analyst_feedback":None}
+        if feedback in {"continue","play","go","resume","ok"}:
+             return {"human_analyst_feedback":None}
+        return {"human_analyst_feedback":feedback}
+
+    return {"human_analyst_feedback":None}
+    
+
+    
