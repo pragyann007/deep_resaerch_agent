@@ -2,11 +2,15 @@ from dotenv import load_dotenv
 from src.utils.models import llm
 load_dotenv()
 from src.utils.objects import Analayst,Perspective,SearchQuery
-from src.utils.prompts import analyst_instructions,question_instruction,search_instructions,answer_instructions
+from src.utils.prompts import analyst_instructions,question_instruction,search_instructions,answer_instructions,section_writer_instructions
 from src.utils.states import GenerateAnalysisState,InterviewState
 from langchain.messages import SystemMessage,HumanMessage
 from langgraph.types import interrupt
 from langchain_tavily import TavilySearch
+# import get buffer string
+from langchain_core.messages import get_buffer_string
+
+
 def create_analysts(state:GenerateAnalysisState):
 
     topic = state["topic"]    
@@ -120,6 +124,32 @@ def generate_answer(state:InterviewState):
 
     answers = llm.invoke([SystemMessage(content=system_instructions),messages])
 
-    answers.name = "Expert"
+    answers.name = "expert"
 
     return {"messages":[answers]}
+
+
+def save_interview(state:InterviewState):
+    message  = state["messages"]
+
+
+    interview = get_buffer_string(messages=message)
+
+    return {"interview":interview}
+
+
+def write_section(state:InterviewState):
+    interview = state["interview"]
+    context = state["context"]
+    analyst = state["analyst"]
+
+    if isinstance(analyst,dict):
+        analyst = Analayst.model_validate(analyst)
+
+    system_message = section_writer_instructions.format(focus=analyst.description)
+    human_message = HumanMessage(content=f"Write the section with help of these contexts {context}")
+    system_message = SystemMessage(content=system_message)
+
+    sections = llm.invoke([system_message,human_message])
+
+    return {"sections":[sections.content]}

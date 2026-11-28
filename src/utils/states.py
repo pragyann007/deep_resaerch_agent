@@ -1,6 +1,7 @@
 from typing import TypedDict,List,NotRequired,Optional,Annotated
 from src.utils.objects import Perspective,Analayst
 from operator import add
+from langgraph.graph import MessagesState
 
 
 class GenerateAnalysisState(TypedDict):
@@ -9,10 +10,10 @@ class GenerateAnalysisState(TypedDict):
     human_analyst_feedback:NotRequired[Optional[str]]
     analysts:NotRequired[List[Analayst]]
 
-class InterviewState(TypedDict):
+class InterviewState(MessagesState):
     max_num_turns:int
     context :Annotated[list,add]
     analyst:Analayst
     interview:str
     sections:list
-    messages:str
+ 
