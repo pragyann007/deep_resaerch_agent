@@ -1,6 +1,7 @@
 {
     "dependencies":[""],
     "graphs":{
-        "create_analysts":"./src/analyst_agent.py:graph"
+        "create_analysts":"./src/analyst_agent.py:graph",
+        "question_answer_graph":"./src/answering_agent.py:question_answer_graph"
     }
 }

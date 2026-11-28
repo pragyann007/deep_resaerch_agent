@@ -16,4 +16,15 @@ class InterviewState(MessagesState):
     analyst:Analayst
     interview:str
     sections:list
- 
+
+
+class ResearchGraphState(TypedDict):
+    topic:str
+    max_analysts:int
+    human_analyst_feedback:NotRequired[Optional[str]]
+    analysts:List[Analayst]
+    sections:Annotated[list,add]
+    introduction:str
+    content:str
+    conclusion:str
+    final_report:str
