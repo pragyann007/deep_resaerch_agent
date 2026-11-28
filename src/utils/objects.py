@@ -13,3 +13,8 @@ class Analayst(BaseModel):
 
 class Perspective(BaseModel):
     analysts : List[Analayst] = Field(description="List of analysts")
+
+
+class SearchQuery(BaseModel):
+    search_query:str = Field(description="search query for the retrival ")
+    

@@ -1,11 +1,12 @@
 from dotenv import load_dotenv
 from src.utils.models import llm
 load_dotenv()
-from src.utils.objects import Analayst,Perspective
-from src.utils.prompts import analyst_instructions,question_instruction
+from src.utils.objects import Analayst,Perspective,SearchQuery
+from src.utils.prompts import analyst_instructions,question_instruction,search_instructions
 from src.utils.states import GenerateAnalysisState,InterviewState
 from langchain.messages import SystemMessage,HumanMessage
 from langgraph.types import interrupt
+from langchain_tavily import TavilySearch
 def create_analysts(state:GenerateAnalysisState):
 
     topic = state["topic"]    
@@ -57,7 +58,28 @@ def generate_questions(state:InterviewState):
 
     system_messages = question_instruction.format(goals = analyst.persona)
 
-    question = llm.invoke([SystemMessage(system_messages),messages])
+    question = llm.invoke([SystemMessage(content = system_messages),messages])
 
     return {"question":[question]}
 
+
+def search_web(state:InterviewState):
+
+    structured_llm = llm.with_structured_output(SearchQuery)
+
+    system_instructions  = SystemMessage(content=search_instructions)
+
+    search_query = structured_llm.invoke([system_instructions,state["messages"]])
+
+    tavily_search = TavilySearch(max_results = 3)
+
+    data = tavily_search.invoke({"query":search_query.search_query})
+
+    serach_docs = data.get("results",data)
+
+    formated_search_docs  = [
+        f'<Document href = "{doc["url"]}"/> \n {doc["content"]} \n </Documents> ' for doc in serach_docs 
+    ]
+
+
+    return {"context":[formated_search_docs]}
