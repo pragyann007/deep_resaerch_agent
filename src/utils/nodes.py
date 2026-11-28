@@ -2,8 +2,8 @@ from dotenv import load_dotenv
 from src.utils.models import llm
 load_dotenv()
 from src.utils.objects import Analayst,Perspective
-from src.utils.prompts import analyst_instructions
-from src.utils.states import GenerateAnalysisState
+from src.utils.prompts import analyst_instructions,question_instruction
+from src.utils.states import GenerateAnalysisState,InterviewState
 from langchain.messages import SystemMessage,HumanMessage
 from langgraph.types import interrupt
 def create_analysts(state:GenerateAnalysisState):
@@ -45,4 +45,19 @@ def human_feedback(state:GenerateAnalysisState):
     return {"human_analyst_feedback":None}
     
 
-    
+
+def generate_questions(state:InterviewState):
+
+    analyst = state["analyst"]
+
+    if isinstance(analyst,dict):
+        analyst =Analayst.model_validate(analyst)
+
+    messages = state["messages"]
+
+    system_messages = question_instruction.format(goals = analyst.persona)
+
+    question = llm.invoke([SystemMessage(system_messages),messages])
+
+    return {"question":[question]}
+
