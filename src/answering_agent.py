@@ -5,7 +5,7 @@ from langgraph.graph import StateGraph,START,END
 
 interview_builder  = StateGraph(InterviewState)
 
-# adding nodes
+# adding node
 interview_builder.add_node("ask_questions",generate_questions)
 interview_builder.add_node("search_web1",search_web1)
 interview_builder.add_node("search_web2",search_web2)
